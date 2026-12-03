@@ -1,5 +1,6 @@
 package szogun.inc.models;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Player {
@@ -7,14 +8,11 @@ public class Player {
     private int money;
     private ActionType action;
     private HandRank ranking;
-    private List<Card> hand;
+    private List<Card> hand = new ArrayList<>();
 
-    public Player(String name, int money, ActionType action, HandRank ranking, List<Card> hand) {
+    public Player(String name, int money) {
         this.name = name;
         this.money = money;
-        this.action = action;
-        this.ranking = ranking;
-        this.hand = hand;
     }
 
     public String getName() {
@@ -45,6 +43,10 @@ public class Player {
         this.money = money;
     }
 
+    public void deductMoney(int cost){
+        money -= cost;
+    }
+
     public void setAction(ActionType action) {
         this.action = action;
     }
@@ -53,7 +55,7 @@ public class Player {
         this.ranking = ranking;
     }
 
-    public void setHand(List<Card> hand) {
-        this.hand = hand;
+    public void addCard(Card card){
+        hand.add(card);
     }
 }

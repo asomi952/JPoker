@@ -8,7 +8,6 @@ import java.util.stream.Collectors;
 public class CardEvaluater {
 
     public static Hand evaluate(List<Card> cards) {
-        //System.out.println("Otwarcie metody");
         Objects.requireNonNull(cards, "Lista kart nie może być null");
         if (cards.size() > 7) {
             throw new IllegalArgumentException("Ewaluator wymaga dokładnie 7 kart.");
@@ -21,7 +20,7 @@ public class CardEvaluater {
         List<Card> possibleFlush = allFlush(cards);
         List<Card> possibleStraight = allStraightTwo(cards);
         if(possibleFlush != null && possibleStraight != null){
-            Hand possibleStraightFlush = straightFlush(possibleFlush,possibleStraight,cards);
+            Hand possibleStraightFlush = straightFlush(possibleFlush,possibleStraight);
             if(possibleStraightFlush!=null){
                 return possibleStraightFlush;
             }
@@ -33,20 +32,19 @@ public class CardEvaluater {
             }
         }
         if (possibleStraight!=null) {
-            Hand handStraight = straight(possibleStraight,cards);
+            Hand handStraight = straight(possibleStraight);
             if(handStraight!=null){
                 return handStraight;
             }
         }
 
         List<List<Card>> possibleDuplicates = allDuplicates(cards);
-        Hand newHandDupl = duplicates(possibleDuplicates,cards);
-        return newHandDupl;
+        return duplicates(possibleDuplicates,cards);
     }
 
-    private static Hand straightFlush(List<Card> possibleFlush, List<Card> possibleStraight, List<Card> hand){
+    private static Hand straightFlush(List<Card> possibleFlush, List<Card> possibleStraight){
         Set<CardValue> seekingValue = possibleStraight.stream()
-                .map(c -> c.getValue())
+                .map(Card::getValue)
                 .collect(Collectors.toSet());
 
         List<Card> straightDuplicates = possibleStraight.stream()
@@ -56,7 +54,7 @@ public class CardEvaluater {
 
         straightDuplicates.addAll(possibleStraight);
         List<Card> possiblePoker = possibleFlush.stream()
-                .filter(n -> straightDuplicates.contains(n))
+                .filter(straightDuplicates::contains)
                 .limit(5)
                 .collect(Collectors.toList());
 
@@ -64,11 +62,7 @@ public class CardEvaluater {
             boolean isSmallPoker = possiblePoker.stream()
                     .allMatch(n->{
                         int value = n.getIntValue();
-                        if(value<=5 || value==14){
-                            return true;
-                        }else{
-                            return false;
-                        }
+                        return value <= 5 || value == 14;
                     });
             if(isSmallPoker){
                 possiblePoker.sort((Card c1,Card c2)->{
@@ -115,7 +109,7 @@ public class CardEvaluater {
     }
 
 
-    private static Hand straight(List<Card> possibleStraight, List<Card> cards){
+    private static Hand straight(List<Card> possibleStraight){
         HandRank handRank = HandRank.STRAIGHT;
         int straightSize = possibleStraight.size();
         if(straightSize>5){
@@ -130,13 +124,10 @@ public class CardEvaluater {
     }
 
     private static void addAToStraight(List<Card> possibleStraight, List<Card> cards){
-            //System.out.println("Rozmiar tablicy jest równy 4");
             Set<Integer> onlyValues = possibleStraight.stream()
-                    .map(c -> c.getIntValue())
+                    .map(Card::getIntValue)
                     .collect(Collectors.toSet());
-            //System.out.println("Zawartość zbioru only values: " + onlyValues);
             boolean rightStraight = onlyValues.containsAll(Set.of(2, 3, 4, 5));
-            //System.out.println("Warunek dla dodania A: " + rightStraight);
             if (rightStraight) {
                 Card possibleA = cards.stream()
                         .filter(card -> card.getIntValue() == 14)
@@ -146,17 +137,12 @@ public class CardEvaluater {
                     possibleStraight.add(possibleA);
                 }
             }
-            //System.out.println("Wynik metody addAToStraight: " + possibleStraight);
     }
 
     private static List<List<Card>> allDuplicates(List<Card> cards){
 
-        Set<Integer> cardValueSet = cards.stream()
-                .map(Card::getIntValue)
-                .collect(Collectors.toSet());
-        List<Integer> sortedCardValueList = cardValueSet.stream()
-                .collect(Collectors.toList());
-        sortedCardValueList.sort(Comparator.comparingInt(Integer::intValue).reversed());
+        List<Integer> sortedCardValueList = cards.stream()
+                .map(Card::getIntValue).distinct().sorted(Comparator.comparingInt(Integer::intValue).reversed()).toList();
         List<List<Card>> listOfDuplicates = new ArrayList<>();
         for(Integer cardValue: sortedCardValueList){
             List<Card> listOfValue = cards.stream()
@@ -209,15 +195,14 @@ public class CardEvaluater {
         if(gap<0){
             return null;
         } else if (gap==0) {
-            List<Card> fill = allCards.stream()
+            return allCards.stream()
                     .limit(5)
                     .collect(Collectors.toList());
-            return fill;
         } else{
             List<Card> fill = allCards.stream()
                     .filter(n->!hand.contains(n))
                     .limit(gap)
-                    .collect(Collectors.toList());
+                    .toList();
             List<Card> newHand = new ArrayList<>();
             newHand.addAll(hand);
             newHand.addAll(fill);
@@ -226,10 +211,9 @@ public class CardEvaluater {
     }
 
     private static List<Card> addKickers(List<Card> allCards){
-            List<Card> fill = allCards.stream()
-                    .limit(5)
-                    .collect(Collectors.toList());
-            return fill;
+        return allCards.stream()
+                .limit(5)
+                .collect(Collectors.toList());
     }
 
     private static List<Card> sumOfTwo(List<List<Card>> hand){
@@ -240,11 +224,10 @@ public class CardEvaluater {
     }
 
     private static List<Card> sumToFullHouse(List<List<Card>> hand){
-        List<Card> sum = new ArrayList<>();
-        sum.addAll(hand.getFirst());
+        List<Card> sum = new ArrayList<>(hand.getFirst());
         List<Card> secLimited = hand.get(1).stream()
                 .limit(2)
-                .collect(Collectors.toList());
+                .toList();
         sum.addAll(secLimited);
         return sum;
     }
@@ -258,15 +241,13 @@ public class CardEvaluater {
                 .map(Card::getValue)
                 .collect(Collectors.toSet());
         List<Card> listWithoutDup = hand.stream()
-                .filter(n->{
+                .filter(n -> {
                     boolean ifContain = setWithoutDup.contains(n.getValue());
-                    if(ifContain){
+                    if (ifContain) {
                         setWithoutDup.remove(n.getValue());
                     }
                     return ifContain;
-                })
-                .collect(Collectors.toList());
-        listWithoutDup.sort(Comparator.comparingInt(Card::getIntValue).reversed());
+                }).sorted(Comparator.comparingInt(Card::getIntValue).reversed()).toList();
         List<List<Card>> allStraights = new ArrayList<>();
         List<Card> singleStraight = new ArrayList<>();
         int i=0;
@@ -274,8 +255,7 @@ public class CardEvaluater {
             singleStraight.add(listWithoutDup.get(i));
             int diff = Math.abs(listWithoutDup.get(i).getIntValue() - listWithoutDup.get((i+1)).getIntValue());
             if(diff != 1){
-                List<Card> temp = singleStraight.stream()
-                        .collect(Collectors.toList());
+                List<Card> temp = new ArrayList<>(singleStraight);
                 allStraights.add(temp);
                 singleStraight.clear();
             }
@@ -285,16 +265,13 @@ public class CardEvaluater {
                     allStraights.add(List.of(listWithoutDup.get(i)));
                 }else{
                     singleStraight.add(listWithoutDup.get(i));
-                    List<Card> temp = singleStraight.stream()
-                            .collect(Collectors.toList());
+                    List<Card> temp = new ArrayList<>(singleStraight);
                     allStraights.add(temp);
                 }
             }
         }
         for(List<Card> singleList : allStraights){
-            //System.out.println("Przed dodaniem A: " + singleList.toString());
             addAToStraight(singleList,hand);
-            //System.out.println("Po dodaniu A:" + singleList.toString());
             if(singleList.size()>=5){
                 return singleList;
             }
