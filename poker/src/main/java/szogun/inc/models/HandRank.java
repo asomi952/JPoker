@@ -3,7 +3,7 @@ package szogun.inc.models;
 import java.util.ArrayList;
 import java.util.Comparator;
 
-public enum HandRank {
+public enum HandRank{
     STRAIGHT_FLUSH(9,"Straight flush"),
     FOUR_KIND(8,"Four of a kind"),
     FULL_HOUSE(7,"Full house"),
@@ -28,5 +28,7 @@ public enum HandRank {
     public String getName() {
         return name;
     }
+
+
 
 }

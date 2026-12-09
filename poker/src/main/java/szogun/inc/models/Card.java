@@ -2,21 +2,13 @@ package szogun.inc.models;
 
 import java.util.Objects;
 
-public class Card {
-    private CardValue value;
-    private CardColor color;
+public class Card implements Comparable<Card>{
+    private final CardValue value;
+    private final CardColor color;
 
     public Card(CardValue value, CardColor color) {
         this.value = value;
         this.color = color;
-    }
-
-    public boolean isSameColour(Card otherCard){
-        return (this.color == otherCard.color);
-    }
-
-    public boolean isSameValue(Card otherCard){
-        return (this.value == otherCard.value);
     }
 
     public CardColor getColor() {
@@ -35,7 +27,7 @@ public class Card {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Card card = (Card) o;
-        return value == card.value && color == card.color;
+        return value == card.value;
     }
 
     @Override
@@ -49,5 +41,10 @@ public class Card {
                 "value=" + value +
                 ", color=" + color +
                 '}';
+    }
+
+    @Override
+    public int compareTo(Card o) {
+        return Integer.compare(this.getIntValue(),o.getIntValue());
     }
 }
