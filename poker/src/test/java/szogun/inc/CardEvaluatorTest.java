@@ -63,48 +63,80 @@ import static org.junit.jupiter.api.Assertions.*;
     @Test
     void shouldReturnFullHouseWhenTwoThreesOccurs() {
         String cards = "14,hearts,14,diamonds,14,clubs,13,hearts,13,spades,13,diamonds,2,clubs";
-        String handCards = "14,hearts,14,diamonds,14,clubs,13,hearts,13,spades";
-        List<Card> handForShuffle = createListOfCards(cards);
-        List<Card> handForRank = createListOfCards(handCards);
-        Hand fullHouse = new Hand(HandRank.FULL_HOUSE,handForRank);
-        Collections.shuffle(handForShuffle);
+        List<Hand> handList = assertionQuery(cards, HandRank.FULL_HOUSE);
 
-        assertEquals(fullHouse, CardEvaluater.evaluate(handForShuffle));
+        assertEquals(handList.get(0), handList.get(1));
     }
 
     @Test
     void shouldReturnTwoPairsWhenThreePairsOccurs(){
         String cards = "14,hearts,14,diamonds,13,clubs,13,hearts,5,spades,5,diamonds,2,clubs";
-        String handCards = "14,hearts,14,diamonds,13,clubs,13,hearts,5,spades";
-        List<Card> handForShuffle = createListOfCards(cards);
-        List<Card> handForRank = createListOfCards(handCards);
-        Hand fullhouse = new Hand(HandRank.FULL_HOUSE,handForRank);
-        Collections.shuffle(handForShuffle);
+        List<Hand> handList = assertionQuery(cards, HandRank.TWO_PAIR);
 
-        assertEquals(fullhouse,CardEvaluater.evaluate(handForShuffle));
+        assertEquals(handList.get(0), handList.get(1));
     }
 
     @Test
-     void shouldReturnColorWhenStraightOccurs(){
-        String cards = "14,hearts,13,hearts,9,hearts,5,hearts,2,hearts,6,spades,4,clubs,3,diamonds";
-        String handCards = "14,hearts,13,hearts,9,hearts,5,hearts,2,hearts";
-        List<Card> handForShuffle = createListOfCards(cards);
-        List<Card> handForRank = createListOfCards(handCards);
-        Hand hand = new Hand(HandRank.FLUSH,handForRank);
-        Collections.shuffle(handForShuffle);
+     void shouldReturnFlushWhenStraightOccurs(){
+        String cards = "14,hearts,13,hearts,5,hearts,4,hearts,2,hearts,6,spades,3,clubs";
+        List<Hand> handList = assertionQuery(cards, HandRank.FLUSH);
 
-        assertEquals(hand,CardEvaluater.evaluate(handForShuffle));
+        assertEquals(handList.get(0), handList.get(1));
     }
 
     @Test
      void shouldReturnLowStraightWhenOccurs(){
-        String cards = "6,clubs,5,spades,4,diamonds,3,hearts,2,clubs,14,diamonds,13,spades,9,clubs";
+        String cards = "5,spades,4,hearts,3,diamonds,2,clubs,14,spades,13,hearts,9,diamonds";
         List<Hand> handList = assertionQuery(cards,HandRank.STRAIGHT);
 
         assertEquals(handList.get(0),handList.get(1));
     }
 
     @Test
-     void shoudlReturnStraightWhen
+     void shouldReturnStraightWhenPairOccurs(){
+        String cards = "10,spades,9,hearts,8,diamonds,7,clubs,6,spades,9,diamonds,2,hearts";
+        List<Hand> handList = assertionQuery(cards,HandRank.STRAIGHT);
 
+        assertEquals(handList.get(0),handList.get(1));
+    }
+
+    @Test
+     void shouldReturnFlushWhenOneColorOccurs(){
+        String cards = "14,spades,13,spades,11,spades,9,spades,7,spades,4,spades,2,spades";
+        List<Hand> handList = assertionQuery(cards,HandRank.FLUSH);
+
+        assertEquals(handList.get(0),handList.get(1));
+    }
+
+    @Test
+     void shouldReturnFourOfAKindWhenOccurs(){
+        String cards = "8,spades,8,hearts,8,diamonds,8,clubs,13,spades,12,hearts,2,diamonds";
+        List<Hand> handList = assertionQuery(cards, HandRank.FOUR_KIND);
+
+        assertEquals(handList.get(0), handList.get(1));
+    }
+
+    @Test
+     void shouldReturnStraightFlushWhenOccurs(){
+        String cards = "9,hearts,8,hearts,7,hearts,6,hearts,5,hearts,14,hearts,13,hearts";
+        List<Hand> handList = assertionQuery(cards, HandRank.STRAIGHT_FLUSH);
+
+        assertEquals(handList.get(0),handList.get(1));
+    }
+
+    @Test
+     void shouldReturnPairWhenSixCardsOccurs(){
+        String cards = "12,spades,12,hearts,14,diamonds,11,clubs,9,spades,4,hearts";
+        List<Hand> handList = assertionQuery(cards, HandRank.PAIR);
+
+        assertEquals(handList.get(0),handList.get(1));
+    }
+
+    @Test
+     void shouldReturnHighCardWhenTwoCardsOccurs(){
+        String cards = "14,spades,13,hearts";
+        List<Hand> handList = assertionQuery(cards, HandRank.HIGH_CARD);
+
+        assertEquals(handList.get(0),handList.get(1));
+    }
 }
