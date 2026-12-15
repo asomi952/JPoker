@@ -1,9 +1,5 @@
 package szogun.inc.models;
 
-import java.util.Comparator;
-import java.util.Optional;
-import java.util.stream.Stream;
-
 public enum CardValue {
     TWO(2,"2"),
     THREE(3,"3"),

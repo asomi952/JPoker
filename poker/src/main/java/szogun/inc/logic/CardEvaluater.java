@@ -9,8 +9,8 @@ public class CardEvaluater {
 
     public static Hand evaluate(List<Card> cards) {
         Objects.requireNonNull(cards, "Lista kart nie może być null");
-        if (cards.size() > 7) {
-            throw new IllegalArgumentException("Ewaluator wymaga dokładnie 7 kart.");
+        if (cards.size() > 7 || cards.size() < 2) {
+            throw new IllegalArgumentException("Ewaluator wymaga od 2 do 7 kart.");
         }
         if (cards.contains(null)) {
             throw new IllegalArgumentException("Lista zawiera puste karty (null)");

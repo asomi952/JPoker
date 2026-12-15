@@ -1,9 +1,6 @@
 package szogun.inc.models;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 public class Hand implements Comparable<Hand>{
     private HandRank handRank;
@@ -24,7 +21,33 @@ public class Hand implements Comparable<Hand>{
 
     @Override
     public int compareTo(Hand o) {
-        return Integer.compare(this.handRank.getValue(),o.handRank.getValue());
+        int sameRank = Integer.compare(this.handRank.getValue(),o.handRank.getValue());
+        if(sameRank == 0){
+            if(this.handValuableCards.equals(o.handValuableCards)){
+                return 0;
+            }else{
+                for(int i=0; i<this.handValuableCards.size()||i<o.handValuableCards.size();i++){
+                    int diff = this.handValuableCards.get(i).compareTo(o.handValuableCards.get(i));
+                    if(diff != 0){
+                        return diff;
+                    }
+                }
+            }
+        }
+
+        return sameRank;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if(obj == this){
+            return true;
+        }
+
+        if(!(obj instanceof Hand)){
+            return false;
+        }
+        return this.handRank.equals(((Hand) obj).getHandRank()) && this.handValuableCards.equals(((Hand) obj).getHandValuableCards());
     }
 
     @Override
