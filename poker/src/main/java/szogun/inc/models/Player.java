@@ -1,14 +1,18 @@
 package szogun.inc.models;
 
+import szogun.inc.logic.CardEvaluater;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class Player {
     private String name;
     private int money;
     private ActionType action;
-    private HandRank ranking;
+    private Hand ranking;
     private List<Card> hand = new ArrayList<>();
+    private int Bet;
 
     public Player(String name, int money) {
         this.name = name;
@@ -27,7 +31,7 @@ public class Player {
         return action;
     }
 
-    public HandRank getRanking() {
+    public Hand getRanking() {
         return ranking;
     }
 
@@ -43,6 +47,10 @@ public class Player {
         this.money = money;
     }
 
+    public void addMoney(int money){
+        this.money += money;
+    }
+
     public void deductMoney(int cost){
         money -= cost;
     }
@@ -51,11 +59,32 @@ public class Player {
         this.action = action;
     }
 
-    public void setRanking(HandRank ranking) {
+    public void setRanking(Hand ranking) {
         this.ranking = ranking;
     }
 
     public void addCard(Card card){
         hand.add(card);
     }
+
+    public int getBet() {
+        return Bet;
+    }
+
+    public void setBet(int bet) {
+        this.Bet = bet;
+    }
+
+    public void addBet(int bet){
+        this.Bet += bet;
+    }
+
+    public void evaluateCards(List<Card> communityCards){
+        List<Card> allCards = new ArrayList<>();
+        allCards.addAll(communityCards);
+        allCards.addAll(hand);
+        ranking = CardEvaluater.evaluate(allCards);
+    }
+
+
 }

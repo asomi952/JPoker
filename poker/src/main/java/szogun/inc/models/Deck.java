@@ -2,13 +2,18 @@ package szogun.inc.models;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 public class Deck {
-    private final ArrayList<Card> cardDeck;
+    private final List<Card> cardDeck;
 
     public Deck() {
         this.cardDeck = new ArrayList<>();
         setup();
+    }
+
+    public Deck(List<Card> cardList){
+        this.cardDeck = cardList;
     }
 
     private void setup(){
