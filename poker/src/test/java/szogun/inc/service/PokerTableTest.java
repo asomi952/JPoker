@@ -98,7 +98,7 @@ class PokerTableTest {
         pokerTable.init();
         pokerTable.bet(playerList.get(0),0,ActionType.FOLD);
         pokerTable.bet(playerList.get(1),0,ActionType.FOLD);
-        assertEquals(playerList.get(2),pokerTable.getWinner());
+        assertEquals(List.of(playerList.get(2)),pokerTable.getWinner());
         assertEquals(2100,playerList.get(2).getMoney());
         assertEquals(Phase.SHOWDOWN,pokerTable.getCurrentPhase());
         for(Player p : playerList){
@@ -129,5 +129,147 @@ class PokerTableTest {
         assertEquals(3,pokerTable.getCommunityCards().size());
 
     }
+
+    @Test
+    void raiseFlopDeal(){
+        List<Player> playerList= createPlayers(3,2000, List.of("1","2","3"));
+        PokerTable pokerTable = new PokerTable(playerList,200,100,0);
+        pokerTable.init();
+        pokerTable.bet(playerList.get(0),0,ActionType.CALL);
+        pokerTable.bet(playerList.get(1),0,ActionType.CALL);
+        pokerTable.bet(playerList.get(2),0,ActionType.CHECK);
+        assertEquals(Phase.FLOP,pokerTable.getCurrentPhase());
+        assertEquals(0,pokerTable.getIndexOfDealer());
+        assertEquals(1,pokerTable.getIndexOfCurrentPlayer());
+        pokerTable.bet(playerList.get(1),0,ActionType.CHECK);
+        pokerTable.bet(playerList.get(2),0,ActionType.CHECK);
+        pokerTable.bet(playerList.get(0),100,ActionType.RAISE);
+        assertEquals(1,pokerTable.getIndexOfCurrentPlayer());
+        assertEquals(Phase.FLOP,pokerTable.getCurrentPhase());
+        assertEquals(100,pokerTable.getCurrentBet());
+        assertEquals(700,pokerTable.getStake());
+        pokerTable.bet(playerList.get(1),0,ActionType.CALL);
+        pokerTable.bet(playerList.get(2),0,ActionType.CALL);
+        assertEquals(Phase.TURN,pokerTable.getCurrentPhase());
+        assertEquals(4,pokerTable.getCommunityCards().size());
+    }
+
+    @Test
+    void riverShowdown(){
+        List<Player> playerList= createPlayers(2,2000, List.of("1","2"));
+        String string = "14,spades,13,clubs,14,hearts,13,diamonds,2,spades,5,hearts,9,clubs,7,diamonds,11,spades";
+        List<Card> cardList = createListOfCards(string);
+        List<Card> firstHand = new ArrayList<>();
+        firstHand.add(cardList.get(0));
+        firstHand.add(cardList.get(2));
+        List<Card> secondHand = new ArrayList<>();
+        secondHand.add(cardList.get(1));
+        secondHand.add(cardList.get(3));
+        List<Card> communityCards = cardList.stream()
+                .filter(n->{
+                    return !firstHand.contains(n) && !secondHand.contains(n);
+                }).toList();
+        Deck deck = new Deck(cardList);
+        PokerTable pokerTable = new PokerTable(playerList,200,100,0,deck);
+
+        pokerTable.init();
+
+        assertEquals(firstHand,playerList.get(0).getHand());
+        assertEquals(secondHand,playerList.get(1).getHand());
+
+        pokerTable.bet(playerList.get(0),0,ActionType.CALL);
+        pokerTable.bet(playerList.get(1),0,ActionType.CHECK);
+
+        assertEquals(Phase.FLOP,pokerTable.getCurrentPhase());
+        assertEquals(400,pokerTable.getStake());
+        assertEquals(3,pokerTable.getCommunityCards().size());
+
+        pokerTable.bet(playerList.get(1),200,ActionType.RAISE);
+        pokerTable.bet(playerList.get(0),0,ActionType.CALL);
+
+        assertEquals(Phase.TURN,pokerTable.getCurrentPhase());
+        assertEquals(4,pokerTable.getCommunityCards().size());
+        assertEquals(800,pokerTable.getStake());
+
+        pokerTable.bet(playerList.get(1),0,ActionType.CHECK);
+        pokerTable.bet(playerList.get(0),0,ActionType.CHECK);
+
+        assertEquals(Phase.RIVER,pokerTable.getCurrentPhase());
+        assertEquals(800,pokerTable.getStake());
+        assertEquals(communityCards,pokerTable.getCommunityCards());
+
+        pokerTable.bet(playerList.get(1),0,ActionType.CHECK);
+
+        assertEquals(800,pokerTable.getStake());
+
+        pokerTable.bet(playerList.get(0),200,ActionType.RAISE);
+        pokerTable.bet(playerList.get(1),0,ActionType.CALL);
+
+        assertEquals(1200,pokerTable.getStake());
+        assertEquals(Phase.SHOWDOWN,pokerTable.getCurrentPhase());
+        assertEquals(List.of(playerList.get(0)),pokerTable.getWinner());
+        assertEquals(2600,pokerTable.getWinner().getFirst().getMoney());
+        assertEquals(1400,pokerTable.getPlayers().get(1).getMoney());
+    }
+
+    @Test
+    void showdownSplit(){
+        List<Player> playerList= createPlayers(2,2000, List.of("1","2"));
+        String string = "2,clubs,4,hearts,3,diamonds,5,spades,10,spades,11,hearts,12,clubs,13,diamonds,14,spades";
+        List<Card> cardList = createListOfCards(string);
+        List<Card> firstHand = new ArrayList<>();
+        firstHand.add(cardList.get(0));
+        firstHand.add(cardList.get(2));
+        List<Card> secondHand = new ArrayList<>();
+        secondHand.add(cardList.get(1));
+        secondHand.add(cardList.get(3));
+        List<Card> communityCards = cardList.stream()
+                .filter(n->{
+                    return !firstHand.contains(n) && !secondHand.contains(n);
+                }).toList();
+        Deck deck = new Deck(cardList);
+        PokerTable pokerTable = new PokerTable(playerList,200,100,0,deck);
+
+        pokerTable.init();
+
+        assertEquals(firstHand,playerList.get(0).getHand());
+        assertEquals(secondHand,playerList.get(1).getHand());
+
+        pokerTable.bet(playerList.get(0),0,ActionType.CALL);
+        pokerTable.bet(playerList.get(1),0,ActionType.CHECK);
+
+        assertEquals(Phase.FLOP,pokerTable.getCurrentPhase());
+        assertEquals(400,pokerTable.getStake());
+        assertEquals(3,pokerTable.getCommunityCards().size());
+
+        pokerTable.bet(playerList.get(1),200,ActionType.RAISE);
+        pokerTable.bet(playerList.get(0),0,ActionType.CALL);
+
+        assertEquals(Phase.TURN,pokerTable.getCurrentPhase());
+        assertEquals(4,pokerTable.getCommunityCards().size());
+        assertEquals(800,pokerTable.getStake());
+
+        pokerTable.bet(playerList.get(1),0,ActionType.CHECK);
+        pokerTable.bet(playerList.get(0),0,ActionType.CHECK);
+
+        assertEquals(Phase.RIVER,pokerTable.getCurrentPhase());
+        assertEquals(800,pokerTable.getStake());
+        assertEquals(communityCards,pokerTable.getCommunityCards());
+
+        pokerTable.bet(playerList.get(1),0,ActionType.CHECK);
+
+        assertEquals(800,pokerTable.getStake());
+
+        pokerTable.bet(playerList.get(0),200,ActionType.RAISE);
+        pokerTable.bet(playerList.get(1),0,ActionType.CALL);
+
+        assertEquals(1200,pokerTable.getStake());
+        assertEquals(Phase.SHOWDOWN,pokerTable.getCurrentPhase());
+        assertEquals(playerList,pokerTable.getWinner());
+        assertEquals(2000,pokerTable.getWinner().getFirst().getMoney());
+        assertEquals(2000,pokerTable.getPlayers().get(1).getMoney());
+
+    }
+
 
 }

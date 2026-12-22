@@ -12,11 +12,13 @@ public class Player {
     private ActionType action;
     private Hand ranking;
     private List<Card> hand = new ArrayList<>();
+    private int givenStake;
     private int Bet;
 
     public Player(String name, int money) {
         this.name = name;
         this.money = money;
+        givenStake = 0;
     }
 
     public String getName() {
@@ -86,5 +88,7 @@ public class Player {
         ranking = CardEvaluater.evaluate(allCards);
     }
 
-
+    public int getGivenStake() {
+        return givenStake;
+    }
 }

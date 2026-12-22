@@ -16,7 +16,7 @@ public class PokerTable {
     private final int smallBlind;
     private List<Card> communityCards = new ArrayList<>();
     private Phase currentPhase;
-    private Player winner = null;
+    private List<Player> winners = new ArrayList<>();
 
     public PokerTable(List<Player> players, int bigBlind, int smallBlind, int indexOfDealer) {
         this.players = players;
@@ -87,8 +87,7 @@ public class PokerTable {
                 if (p.getAction() == ActionType.FOLD || p.getAction() == ActionType.ALL_IN) {
                     continue;
                 } else {
-                    boolean preflopCase = currentPhase==Phase.PREFLOP && p.getAction()==null;
-                    if (p.getBet() != currentBet || preflopCase) turnIsOver = false;
+                    if (turnIsOver && (p.getBet() != currentBet || p.getAction()==null)) turnIsOver = false;
                 }
             }
             if (turnIsOver) {
@@ -142,7 +141,7 @@ public class PokerTable {
 
             case CALL -> {
                 int diff = currentBet - player.getBet();
-                if (diff < 0 || player.getMoney() < diff){
+                if (diff <= 0 || player.getMoney() < diff){
                     throw new IllegalArgumentException("Nie możesz wyrównać, nie posiadasz takiej ilości pieniędzy lub masz już wyrównane");
                 }
                 pay(diff,players.indexOf(player), ActionType.CALL);
@@ -153,9 +152,7 @@ public class PokerTable {
                 if(bet<=diff || player.getMoney()<=bet){
                     throw new IllegalArgumentException("Nie możesz podbić, za mała stawka lub nie posiadasz takiej ilości pieniędzy");
                 }
-                if(currentBet<diff){
-                    currentBet = diff;
-                }
+                currentBet = bet;
                 pay(bet,players.indexOf(player), ActionType.RAISE);
             }
 
@@ -183,7 +180,13 @@ public class PokerTable {
             int bigBlindIndex = (smallBlindIndex+1)%players.size();
             payBlind(bigBlind, bigBlindIndex);
             indexOfCurrentPlayer = (bigBlindIndex+1)%players.size();
-        }else{
+        }else if(players.size()==2){
+            int smallBlindIndex = indexOfDealer;
+            payBlind(smallBlind, smallBlindIndex);
+            int bigBlindIndex = (smallBlindIndex+1)%players.size();
+            payBlind(bigBlind, bigBlindIndex);
+            indexOfCurrentPlayer = (bigBlindIndex+1)%players.size();
+        } else{
             throw new NumberFormatException("Liczba graczy musi być większa niż 2");
         }
 
@@ -228,10 +231,16 @@ public class PokerTable {
                 .filter(p -> {
                     return (p.getAction() != ActionType.FOLD);
                 })
-                .sorted(Comparator.comparing(Player::getRanking))
+                .sorted(Comparator.comparing(Player::getRanking).reversed())
                 .toList();
-        winner = showdownPlayers.getFirst();
-        winner.addMoney(stake);
+        winners = showdownPlayers.stream()
+                        .filter(p->{
+                            return showdownPlayers.getFirst().getRanking().equals(p.getRanking());
+                        })
+                                .toList();
+        for(Player p : winners){
+            p.addMoney(stake/winners.size());
+        }
     }
 
     private void setNewPhase(){
@@ -286,7 +295,7 @@ public class PokerTable {
         return currentPhase;
     }
 
-    public Player getWinner() {
-        return winner;
+    public List<Player> getWinner() {
+        return winners;
     }
 }
