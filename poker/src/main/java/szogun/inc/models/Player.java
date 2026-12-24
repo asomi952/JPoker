@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 public class Player {
+    private int id;
     private String name;
     private int money;
     private ActionType action;
@@ -16,6 +17,7 @@ public class Player {
     private int Bet;
 
     public Player(String name, int money) {
+        this.id = name.hashCode();
         this.name = name;
         this.money = money;
         givenStake = 0;
@@ -90,5 +92,9 @@ public class Player {
 
     public int getGivenStake() {
         return givenStake;
+    }
+
+    public int getId() {
+        return id;
     }
 }

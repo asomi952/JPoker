@@ -1,11 +1,11 @@
-package szogun.inc.service;
+package szogun.inc.logic;
 
 import szogun.inc.models.*;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class PokerTable {
+    private int id;
     private List<Player> players;
     private Deck cardDeck;
     private int stake;
@@ -19,6 +19,7 @@ public class PokerTable {
     private List<Player> winners = new ArrayList<>();
 
     public PokerTable(List<Player> players, int bigBlind, int smallBlind, int indexOfDealer) {
+        this.id = players.hashCode();
         this.players = players;
         this.cardDeck = new Deck();
         this.stake = 0;
@@ -297,5 +298,9 @@ public class PokerTable {
 
     public List<Player> getWinner() {
         return winners;
+    }
+
+    public int getId() {
+        return id;
     }
 }
