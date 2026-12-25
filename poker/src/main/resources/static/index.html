@@ -6,15 +6,36 @@
     <script src="app.js" defer></script>
 </head>
 <body>
-    <label for="fname">Name:</label>
-    <input type="text" id="fname" name="Name"><br><br>
-    <label for="fmoney">Money:</label>
-    <input type="text" id="fmoney" name="Money"><br><br>
+    <p id="error-text"></p>
+
+    <label for="f-name">Name:</label>
+    <input type="text" id="f-name" name="Name"><br><br>
+    <label for="f-money">Money:</label>
+    <input type="number" id="f-money" name="Money"><br><br>
 
 
-    <button type="button" id="AddPlayerButton">Add player</button>
+    <button type="button" id="add-player-button">Add player</button>
 
-    <ul id="PlayerList"></ul>
+    <label for="players-list">Players list:</label>
+    <ul id="players-list"></ul>
+
+    <label for="players-id-list">Players id:</label>
+    <input type="text" id="players-id-list" name="PlayersIdList"><br><br>
+
+    <label for="big-blind">Big Blind:</label>
+    <input type="number" id="big-blind" name="BigBlind">
+
+    <label for="small-blind">Small Blind:</label>
+    <input type="number" id="small-blind" name="SmallBlind">
+
+    <label for="index-of-dealer">Index of dealer:</label>
+    <input type="number" id="index-of-dealer" name="IndexOfDealer"><br>
+
+    <button type="button" id="create-table-button">Create table</button><br><br>
+
+    <label>Tables list:</label>
+    <ul id="tables-list"></ul>
+
 
 </body>
 </html>
